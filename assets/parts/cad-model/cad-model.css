@@ -1,4 +1,7 @@
 .gallery-media[data-part="cad-model"]{container-type:inline-size;background:var(--bg);color:var(--text);cursor:default}
+.gallery-media[data-part="cad-model"] img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform:none}
+[data-part="cad-model"].live img{visibility:hidden}
+[data-part="cad-model"]:not(.live) canvas{visibility:hidden}
 [data-part="cad-model"] canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 [data-part="cad-model"] canvas:active{cursor:grabbing}
 [data-part="cad-model"] canvas:focus-visible{outline:2px solid var(--proj);outline-offset:-3px;border-radius:var(--radius-md)}

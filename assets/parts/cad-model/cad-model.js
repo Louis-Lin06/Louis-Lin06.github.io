@@ -9,9 +9,33 @@ const CAP = 'Drag to turn it. Redrawn from my SolidWorks CAD, so sizes are appro
 // Along the axis, in order. Names confirmed by Louis.
 const NAMES = ['Custom cycloidal drive', 'Motor-to-drive coupling shaft', 'Mounting plate', 'Eaglepower 8308 brushless motor', 'Motor cover', 'Motor controller', 'Controller cover'];
 
-async function build(el, canvas) {
-  const T = await import(new URL('three.module.min.js', base));
-  const { RoomEnvironment } = await import(new URL('room-environment.js', base));
+// Resting view as fractions of the frame: where each line touches its part, and the box around each part.
+// Used to label the still picture before (or without) the live model. Regenerate if the model changes.
+const REST = [[[0.183,0.411],[0.238,0.567],[0.359,0.314],[0.444,0.61],[0.557,0.279],[0.75,0.55],[0.878,0.289]],[[0.073,0.411,0.238,0.645],[0.218,0.465,0.277,0.567],[0.306,0.316,0.432,0.684],[0.378,0.363,0.523,0.612],[0.516,0.267,0.695,0.665],[0.723,0.33,0.828,0.556],[0.86,0.281,0.963,0.568]]];
+
+// Each name sits next to its own part, above and below in turn, joined by a short line
+function place(el, points, boxes) {
+  const tags = [...el.querySelectorAll('.cm-tag')], lines = [...el.querySelectorAll('line')], W = el.clientWidth, H = el.clientHeight;
+  const spots = points.map(([x, y], i) => { const w = tags[i].offsetWidth, h = tags[i].offsetHeight, up = i % 2 === 0; return { i, up, w, h, px: x * W, py: y * H, x: x * W, y: y * H + (up ? -1 : 1) * (12 + h / 2) }; });
+  [true, false].forEach(u => { // keep names apart and inside the frame
+    const list = spots.filter(n => n.up === u).sort((a, b) => a.x - b.x);
+    list.forEach((n, k) => { const q = list[k - 1]; n.x = Math.max(n.x, n.w / 2 + 2, q ? q.x + (q.w + n.w) / 2 + 2 : 0); });
+    for (let k = list.length - 1, edge = W - 2; k >= 0; k--) { const n = list[k]; n.x = Math.min(n.x, edge - n.w / 2); edge = n.x - n.w / 2 - 2; }
+  });
+  spots.forEach(n => {
+    for (const [l, t, r, b] of boxes) if (l * W < n.x + n.w / 2 && r * W > n.x - n.w / 2) n.y = n.up ? Math.min(n.y, t * H - 6 - n.h / 2) : Math.max(n.y, b * H + 6 + n.h / 2); // never cover a part
+    n.y = clamp(n.y, n.h / 2 + 2, H - n.h / 2 - 2);
+    tags[n.i].style.transform = `translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px) translate(-50%,-50%)`;
+    const ends = { x1: n.px, y1: n.py, x2: n.x, y2: n.y + (n.up ? 1 : -1) * n.h / 2 };
+    for (const k in ends) lines[n.i].setAttribute(k, ends[k].toFixed(1));
+  });
+}
+
+const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(`could not load ${src}`)); document.head.append(s); });
+
+async function build(el, canvas, ready) {
+  if (!window.CAD_THREE) await load(new URL('three-bundle.min.js?v=20270101b', base).href);
+  const T = window.CAD_THREE, { RoomEnvironment } = T;
   const stage = canvas.parentElement;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -111,7 +135,7 @@ async function build(el, canvas) {
   let yaw = 0, pitch = 0, W = 0, H = 0, queued = false, drag = null;
   const extent = [[0, 1, 1], [0, .3, .43], [0, .1, 1.56], [-.28, .62, 1], [0, 1, 1.56], [0, .7, .85], [0, .68, 1.06]];
   const rims = [[0, 1, 1], [0, .3, .43], [0, .1, 1.56], [0, .62, 1], [0, .1, 1.56], [0, .07, .8], [0, .1, 1.06]]; // where each name's line touches its part
-  const v = new T.Vector3(), tags = [...el.querySelectorAll('.cm-tag')], lines = [...el.querySelectorAll('line')];
+  const v = new T.Vector3();
   const aim = (y, p) => {
     pose.rotation.set(0, 0, 0);
     pose.rotateZ(.1); pose.rotateY(-.36 + y); pose.rotateX(.28 + p);
@@ -120,43 +144,25 @@ async function build(el, canvas) {
   parts.forEach(([p, z]) => { p.position.z = z; });
   // calls back with every point around both ends of a part
   const around = (i, list, n, fn) => { for (const z of list[i].slice(0, 2)) for (let a = 0; a < n; a++) { const t = a / n * Math.PI * 2, r = list[i][2]; fn(v.set(Math.cos(t) * r, Math.sin(t) * r, z).applyMatrix4(parts[i][0].matrixWorld)); } };
-  const px = q => { q.project(cam); return [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; };
   const frame = () => {
     queued = false; if (!W) return;
-    // names alternate above and below; leave room for the tallest of each
-    const size = tags.map(n => [n.offsetWidth, n.offsetHeight]), room = odd => Math.max(...size.filter((_, i) => i % 2 === odd).map(n => n[1])) + 18;
-    const top = room(0), low = room(1);
     aim(0, 0); // fit to the resting angle, so the size stays steady while turning
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     parts.forEach((_, i) => around(i, extent, 16, q => { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }));
-    const scale = Math.min(W * .9 / (x1 - x0), (H - top - low) * .96 / (y1 - y0));
+    const scale = W * .9 / (x1 - x0);
     aim(yaw, pitch);
-    cam.position.set((x0 + x1) / 2, (y0 + y1) / 2 + (top - low) / 2 / scale, H / scale / (2 * Math.tan(cam.fov * Math.PI / 360)));
+    cam.position.set((x0 + x1) / 2, (y0 + y1) / 2 - .02 * H / scale, H / scale / (2 * Math.tan(cam.fov * Math.PI / 360)));
     renderer.render(scene, cam);
     cam.updateMatrixWorld();
+    const frac = q => { q.project(cam); return [(q.x + 1) / 2, (1 - q.y) / 2]; };
     const boxes = parts.map((_, i) => {
-      const b = { l: 1e9, r: -1e9, t: 1e9, b: -1e9 };
-      around(i, extent, 16, q => { const [x, y] = px(q); b.l = Math.min(b.l, x); b.r = Math.max(b.r, x); b.t = Math.min(b.t, y); b.b = Math.max(b.b, y); });
+      const b = [1e9, 1e9, -1e9, -1e9];
+      around(i, extent, 16, q => { const [x, y] = frac(q); b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); });
       return b;
     });
-    // each name sits next to its own part, joined by a short line
-    const spots = parts.map((_, i) => {
-      const up = i % 2 === 0, [w, h] = size[i]; let x = 0, y = up ? 1e9 : -1e9;
-      around(i, rims, 32, q => { const [a, b] = px(q); if (up ? b < y : b > y) { x = a; y = b; } });
-      return { i, up, w, h, px: x, py: y, x, y: y + (up ? -1 : 1) * (12 + h / 2) };
-    });
-    [true, false].forEach(u => { // keep names apart and inside the frame
-      const list = spots.filter(n => n.up === u).sort((a, b) => a.x - b.x);
-      list.forEach((n, k) => { const q = list[k - 1]; n.x = Math.max(n.x, n.w / 2 + 2, q ? q.x + (q.w + n.w) / 2 + 2 : 0); });
-      for (let k = list.length - 1, edge = W - 2; k >= 0; k--) { const n = list[k]; n.x = Math.min(n.x, edge - n.w / 2); edge = n.x - n.w / 2 - 2; }
-    });
-    spots.forEach(n => {
-      for (const b of boxes) if (b.l < n.x + n.w / 2 && b.r > n.x - n.w / 2) n.y = n.up ? Math.min(n.y, b.t - 6 - n.h / 2) : Math.max(n.y, b.b + 6 + n.h / 2); // never cover a part
-      n.y = clamp(n.y, n.h / 2 + 2, H - n.h / 2 - 2);
-      tags[n.i].style.transform = `translate(${n.x.toFixed(1)}px,${n.y.toFixed(1)}px) translate(-50%,-50%)`;
-      const ends = { x1: n.px, y1: n.py, x2: n.x, y2: n.y + (n.up ? 1 : -1) * n.h / 2 };
-      for (const k in ends) lines[n.i].setAttribute(k, ends[k].toFixed(1));
-    });
+    const points = parts.map((_, i) => { let best = null; around(i, rims, 32, q => { const p = frac(q); if (!best || (i % 2 ? p[1] > best[1] : p[1] < best[1])) best = p; }); return best; });
+    place(el, points, boxes);
+    if (ready) { ready(); ready = null; }
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
   new ResizeObserver(() => { W = stage.clientWidth; H = stage.clientHeight; if (!W) return; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); frame(); }).observe(stage);
@@ -174,17 +180,18 @@ async function build(el, canvas) {
 }
 
 function mount(el) {
-  el.innerHTML = `<canvas tabindex="0" role="img"></canvas><svg aria-hidden="true">${NAMES.map(() => '<line/>').join('')}</svg>${NAMES.map(n => `<span class="cm-tag" data-t="${n}"></span>`).join('')}<img src="images/exo-actuator-with-motor-shell-cad.webp" alt="" hidden>`;
-  const canvas = el.querySelector('canvas'), img = el.querySelector('img');
-  const text = () => { el.querySelectorAll('[data-t]').forEach(n => { n.textContent = tr(n.dataset.t); }); canvas.setAttribute('aria-label', tr(CAP)); img.alt = tr('SolidWorks assembly of the custom exoskeleton actuator and motor shell.'); };
+  // a still picture with its names shows straight away; the live model replaces it once it is ready
+  el.innerHTML = `<img src="${new URL('actuator.webp', base)}" alt=""><canvas tabindex="0" role="img"></canvas><svg aria-hidden="true">${NAMES.map(() => '<line/>').join('')}</svg>${NAMES.map(n => `<span class="cm-tag" data-t="${n}"></span>`).join('')}`;
+  const canvas = el.querySelector('canvas'); let live = false;
+  const still = () => { if (!live && REST) place(el, ...REST); };
+  const text = () => { el.querySelectorAll('[data-t]').forEach(n => { n.textContent = tr(n.dataset.t); }); canvas.setAttribute('aria-label', tr(CAP)); still(); };
   document.addEventListener('langchange', text); text();
+  new ResizeObserver(still).observe(el);
+  if (document.fonts) document.fonts.ready.then(still);
   const io = new IntersectionObserver(([e]) => {
     if (!e.isIntersecting) return; io.disconnect();
-    build(el, canvas).catch(err => { // no WebGL: show the real CAD screenshot instead
-      console.warn('3D model unavailable, showing the CAD screenshot', err);
-canvas.hidden = true; img.hidden = false; el.querySelector('svg').style.display = 'none'; el.querySelectorAll('.cm-tag').forEach(n => { n.hidden = true; });
-    });
-  }, { threshold: .15 });
+    build(el, canvas, () => { live = true; el.classList.add('live'); }).catch(err => console.warn('Live 3D model unavailable, keeping the still picture', err));
+  }, { rootMargin: '600px' });
   io.observe(el);
 }
 const start = () => document.querySelectorAll('[data-part="cad-model"]').forEach(mount);
