@@ -380,18 +380,13 @@ html[lang^="zh"] .now-marker span { letter-spacing: 0.02em; }
 
 .entry { background: var(--card); border-radius: var(--radius-lg); padding: 44px; position: relative; overflow: hidden; }
 
-.entry.is-exp { --accent: var(--exp); }
-.entry.is-proj { --accent: var(--proj); }
 .entry-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px; align-items: start; }
-.entry-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 .entry-title { font-size: clamp(24px, 2.6vw, 30px); line-height: 1.15; letter-spacing: -0.025em; font-weight: 700; }
 .entry-role { font-size: 19px; color: var(--text); margin-top: 6px; font-weight: 500; letter-spacing: -0.015em; }
 .entry-meta { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 8px; }
 .chip { display: inline-flex; align-items: center; font-size: 15px; color: var(--text-2); white-space: nowrap; }
 
 .chip:not(:last-child)::after { content: "·"; margin: 0 8px; }
-.badge-live { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 500; color: var(--text-2); }
-.badge-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--live); }
 
 .tech { display: flex; flex-wrap: wrap; gap: 2px 0; margin-top: 4px; }
 .tech span { font-size: 15px; color: var(--text-2); }
@@ -440,6 +435,8 @@ html[lang^="zh"] .now-marker span { letter-spacing: 0.02em; }
 .lightbox-figure { max-width: min(1200px, 100%); max-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; transform: scale(0.96); transition: transform 0.45s var(--ease-out); min-height: 0; }
 .lightbox.active .lightbox-figure { transform: none; }
 .lightbox-figure img { max-width: 100%; max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); object-fit: contain; border-radius: 12px; }
+[hidden] { display: none !important; }
+.lightbox-figure [data-part] { width: min(1200px, 100vw - 48px, (100vh - 190px) * 4 / 3); width: min(1200px, 100vw - 48px, (100dvh - 190px) * 4 / 3); flex: none; text-align: left; }
 .lightbox-caption { color: #d2d2d7; font-size: 15px; text-align: center; max-width: 720px; }
 .lightbox-count { color: #86868b; font-size: 13px; margin-left: 8px; }
 .lb-btn { position: absolute; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.12); color: #fff; transition: background 0.2s; }
@@ -611,6 +608,7 @@ html[lang^="zh"] .now-marker span { letter-spacing: 0.02em; }
     .lb-prev, .lb-next { top: auto; bottom: 20px; transform: none; }
     .lightbox { padding-bottom: 84px; }
     .lightbox-figure img { max-height: calc(100dvh - 210px); }
+    .lightbox-figure [data-part] { width: min(100vw - 12px, (100dvh - 250px) * 4 / 3); }
 }
 
 @media (max-width: 420px) {
@@ -762,4 +760,11 @@ html[lang="de"], html[lang="es"] { overflow-wrap: break-word; }
 }
 @media (min-width: 2400px) {
     :root { --maxw: 1560px; }
+}
+/* phones on their side: give a demo the height */
+@media (max-height: 500px) and (orientation: landscape) {
+    .lightbox { padding: 10px 24px; }
+    .lightbox-figure { gap: 8px; }
+    .lightbox-figure [data-part] { width: min(100vw - 160px, (100dvh - 76px) * 4 / 3); }
+    .lb-prev, .lb-next { top: 50%; bottom: auto; transform: translateY(-50%); }
 }

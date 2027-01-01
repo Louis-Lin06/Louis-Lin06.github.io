@@ -139,7 +139,7 @@
     });
 
     /* ---------- Lightbox ---------- */
-    let lb, lbImg, lbCap, lbCount, lbItems = [], lbIndex = 0, lbReturn = null;
+    let lb, lbImg, lbCap, lbCount, lbItems = [], lbIndex = 0, lbReturn = null, lbHome = null;
     const buildLightbox = () => {
         lb = document.createElement('div');
         lb.className = 'lightbox';
@@ -158,7 +158,7 @@
         $('.lb-next', lb).addEventListener('click', () => showLB(lbIndex + 1));
         lb.addEventListener('click', e => { if (e.target === lb) closeLB(); });
         let sx = null;
-        lb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
+        lb.addEventListener('touchstart', e => { sx = e.target.closest('[data-part]') ? null : e.touches[0].clientX; }, { passive: true });
         lb.addEventListener('touchend', e => {
             if (sx === null) return;
             const dx = e.changedTouches[0].clientX - sx;
@@ -172,10 +172,19 @@
             if (e.key === 'ArrowLeft') showLB(lbIndex - 1);
         });
     };
+    // An interactive slide is moved into the viewer itself, so it keeps its state, then put back in its place
+    const returnDemo = () => { if (lbHome) { lbHome.replaceWith($('.lightbox-figure [data-part]', lb)); lbHome = null; } };
     const showLB = (i) => {
+        returnDemo();
         lbIndex = (i + lbItems.length) % lbItems.length;
         const it = lbItems[lbIndex];
-        lbImg.src = it.src; lbImg.alt = it.alt;
+        lbImg.hidden = !!it.demo;
+        if (it.demo) {
+            lbHome = document.createElement('div');
+            lbHome.className = 'gallery-media';
+            it.demo.replaceWith(lbHome);
+            lbImg.before(it.demo);
+        } else { lbImg.src = it.src; lbImg.alt = it.alt; }
         lbCap.innerHTML = '';
         lbCap.append(document.createTextNode(it.caption));
         if (lbItems.length > 1) {
@@ -198,6 +207,7 @@
     };
     function closeLB() {
         if (!lb || !lb.classList.contains('active')) return;
+        returnDemo();
         lb.classList.remove('active');
         unlockScroll();
         lbReturn && lbReturn.focus({ preventScroll: true });
@@ -211,6 +221,8 @@
         const nextBtn = $('.carousel-btn.next', gal);
         const dotsWrap = $('.gallery-dots', gal);
         const controls = $('.gallery-controls', gal);
+        const openers = []; // slide number -> opens that slide full size
+        let zoomBtn = null;
         if (!track || !slides.length) return;
 
         if (slides.length < 2 && controls) controls.style.display = 'none';
@@ -234,7 +246,17 @@
             dots.forEach((d, i) => { d.classList.toggle('active', i === c); d.setAttribute('aria-current', i === c); });
             prevBtn && prevBtn.classList.toggle('hidden', c <= 0);
             nextBtn && nextBtn.classList.toggle('hidden', c >= slides.length - 1);
+            zoomBtn && zoomBtn.classList.toggle('hidden', !openers[c]);
         };
+        if ($('[data-part]', gal)) { // a demo can't open on a plain click like a photo, so its gallery gets a button
+            zoomBtn = document.createElement('button');
+            zoomBtn.type = 'button';
+            zoomBtn.className = 'carousel-btn zoom';
+            zoomBtn.setAttribute('aria-label', 'Open full size');
+            zoomBtn.innerHTML = icon.zoom;
+            zoomBtn.addEventListener('click', () => openers[current()] && openers[current()](zoomBtn));
+            prevBtn.before(zoomBtn);
+        }
         prevBtn && prevBtn.addEventListener('click', e => { e.preventDefault(); go(current() - 1); });
         nextBtn && nextBtn.addEventListener('click', e => { e.preventDefault(); go(current() + 1); });
         let raf;
@@ -246,22 +268,26 @@
                 if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
             }
         });
-        update();
-
-        // Lightbox for image slides
+        // Lightbox for photos and interactive slides
         const items = [];
         slides.forEach(s => {
+            const media = $('.gallery-media', s);
+            const demo = media && media.dataset.part ? media : null;
             const img = $('img', s);
-            if (!img) return;
-            const btn = $('.gallery-media', s);
+            if (!img && !demo) return;
             const idx = items.length;
             const capEl = $('figcaption', s);
-            items.push({ src: img.dataset.full || img.currentSrc || img.src, alt: img.alt, get caption() { return capEl ? capEl.textContent : ''; } });
-            if (btn && btn.tagName === 'BUTTON') {
-                btn.insertAdjacentHTML('beforeend', `<span class="zoom-hint" aria-hidden="true">${icon.zoom}</span>`);
-                btn.addEventListener('click', () => openLB(items, idx, btn));
+            const caption = { get caption() { return capEl ? capEl.textContent : ''; } };
+            items.push(Object.assign(caption, demo ? { demo } : { src: img.dataset.full || img.currentSrc || img.src, alt: img.alt }));
+            openers[slides.indexOf(s)] = from => openLB(items, idx, from);
+            if (demo) {
+                demo.addEventListener('click', e => { if (!lbHome && e.target.closest('[data-zoom]')) openLB(items, idx, zoomBtn); });
+            } else if (media.tagName === 'BUTTON') {
+                media.insertAdjacentHTML('beforeend', `<span class="zoom-hint" aria-hidden="true">${icon.zoom}</span>`);
+                media.addEventListener('click', () => openLB(items, idx, media));
             }
         });
+        update();
     });
 
     /* ---------- Scrollspy + contents sheet (Experiences / Projects) ---------- */

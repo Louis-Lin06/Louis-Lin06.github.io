@@ -108,6 +108,7 @@ window.I18N_DATA = {
   "Erfahrung",
   "Experiencia"
  ],
+ "Open full size": ["全屏查看", "全螢幕檢視", "Buka ukuran penuh", "Vollbild öffnen", "Abrir a tamaño completo"],
  "Projects": [
   "项目",
   "專案",
@@ -142,13 +143,6 @@ window.I18N_DATA = {
   "Hubungi saya",
   "Kontakt aufnehmen",
   "Contáctame"
- ],
- "Current": [
-  "进行中",
-  "進行中",
-  "Saat ini",
-  "Aktuell",
-  "Actual"
  ],
  "Biomedical Engineering · University of Waterloo": [
   "生物医学工程 · 滑铁卢大学",
@@ -205,13 +199,6 @@ window.I18N_DATA = {
   "Tentang Saya",
   "Über mich",
   "Sobre mí"
- ],
- "What I work across": [
-  "我的专业领域",
-  "我的專業領域",
-  "Bidang keahlian saya",
-  "Meine Fachgebiete",
-  "Mis áreas de trabajo"
  ],
  "Mechanical Design": [
   "机械设计",
@@ -1003,27 +990,6 @@ window.I18N_DATA = {
   "Berkoordinasi dengan ketua subtim lainnya serta memanfaatkan pengalaman dengan Arduino dan biosensor untuk mengarahkan integrasi sistem, desain iteratif, dan kolaborasi multidisiplin.",
   "Abstimmung mit den Leitern der anderen Teilteams; Steuerung von Systemintegration, iterativer Entwicklung und interdisziplinärer Zusammenarbeit auf Basis von Erfahrung mit Arduino und Biosensoren.",
   "Me coordiné con los líderes de los demás subequipos y aproveché mi experiencia con Arduino y biosensores para orientar la integración de sistemas, el diseño iterativo y la colaboración multidisciplinaria."
- ],
- "SolidWorks assembly of the custom exoskeleton actuator and motor shell.": [
-  "定制外骨骼执行器与电机外壳的 SolidWorks 装配体。",
-  "客製化外骨骼致動器與馬達外殼的 SolidWorks 組合件。",
-  "Rakitan SolidWorks untuk aktuator eksoskeleton khusus dan rumah motornya.",
-  "SolidWorks-Baugruppe des eigens konstruierten Exoskelett-Aktors und des Motorgehäuses.",
-  "Ensamblaje en SolidWorks del actuador del exoesqueleto y la carcasa del motor, diseñados a medida."
- ],
- "CAD modeling of the motor controller housing and motor mount integration.": [
-  "电机控制器外壳与电机支架集成的 CAD 建模。",
-  "馬達控制器外殼與馬達支架整合的 CAD 建模。",
-  "Pemodelan CAD untuk rumah pengendali motor dan integrasi dudukan motor.",
-  "CAD-Modell des Gehäuses für die Motorsteuerung mit integrierter Motorhalterung.",
-  "Modelado CAD de la carcasa del controlador del motor y de la integración del soporte del motor."
- ],
- "Exploded view detailing the structural mounting plates and internal housing.": [
-  "展示结构安装板与内部外壳的爆炸视图。",
-  "展示結構安裝板與內部外殼的爆炸圖。",
-  "Tampilan terurai (exploded view) yang memperlihatkan pelat dudukan struktural dan rumah bagian dalam.",
-  "Explosionsdarstellung mit den tragenden Montageplatten und dem Innengehäuse.",
-  "Vista explosionada con el detalle de las placas de montaje estructurales y la carcasa interna."
  ],
  "Physical fabrication and assembly of the Mark 1 aluminum exoskeleton frame.": [
   "Mark 1 铝制外骨骼框架的实物加工与装配。",

@@ -5,28 +5,30 @@
   const tr = s => (window.I18N ? window.I18N.t(s, s) : s);
   const N = 360, LIMIT = .34, REST = 24, UP = -30, LABEL = 'Flick the wrist';
   const clamp = v => Math.min(1, Math.max(0, v)), ease = x => x * x * (3 - 2 * x);
-  // prosthetic hand: front part of the palm, then three links per finger. [length, how far it folds in degrees]
-  const LINKS = [[30, 34], [31, 74], [23, 74], [21, 52]];
+  // prosthetic hand from the side, palm to the left: three links per finger [length, degrees when open, degrees when closed]
+  const LINKS = [[38, 5, 84], [29, 7, 92], [23, 6, 58]];
+  // far side first, little finger to index finger: [x, y, size, spread in degrees, colour]
+  const FINGERS = [[111, 98, .8, 15, '#6f727d'], [107, 97, .93, 8, '#5f626c'], [102, 99, 1, 1, '#4e5059'], [96, 104, .95, -7, '#3b3d45']];
   const mount = el => {
-    const fx = [33, 53, 73, 93];
     el.innerHTML = `<button type="button"><svg viewBox="-4 -24 340 200" aria-hidden="true">
-        <g class="eh-skin"><g class="eh-wrist"><rect class="eh-o" x="222" y="88" width="52" height="19" rx="9.5" transform="rotate(20 228 97)"/>
-        <rect class="eh-o" x="256" y="62" width="76" height="22" rx="11" transform="rotate(5 262 73)"/><rect x="196" y="58" width="76" height="48" rx="18"/></g><path class="eh-limb"/></g>
+        <g class="eh-skin"><g class="eh-wrist eh-o"><path class="eh-far" d="M250 72C276 76 297 86 307 99C311 106 303 111 297 105C284 94 268 92 250 94Z"/>
+        <path d="M212 66C224 59 240 55 253 59C270 63 290 66 306 72C320 77 332 83 331 90C329 97 319 94 310 91C298 87 285 85 273 86C267 95 258 102 246 105C234 107 222 104 212 97"/>
+        <path d="M222 92C234 95 244 101 255 106C266 111 277 114 279 120C280 127 269 127 259 124C242 120 228 114 218 106"/><path class="eh-crease" d="M285 69Q288 75 286 82M308 76Q310 82 308 88M322 82Q329 84 328 89"/></g><path class="eh-limb"/></g>
         <path class="eh-muscle"/><path class="eh-lead"/>${[20, 86, 124].map(() => '<g class="eh-pad"><circle r="10.5"/><circle r="4"/></g>').join('')}
         <text x="2" y="170" data-t="Ground"></text><text x="128" y="170" text-anchor="middle" data-t="Electrodes"></text>
         <circle class="eh-pulse" cx="150" cy="84" r="13"/><circle class="eh-dot" cx="150" cy="84" r="6"/><path class="eh-point" d="M150 78V16"/></svg><span class="eh-tap" data-t="Tap the forearm"></span></button>
-      <div class="eh-hand"><p data-t="Prosthetic hand"></p><svg viewBox="14 14 136 184" aria-hidden="true">
-        <path class="eh-p" d="M32 130H112L116 142V172Q116 190 98 190H50Q32 190 32 172Z"/><path class="eh-groove" d="M46 138V178M64 138V178M82 138V158L74 170M100 138V150L92 162"/>
-        <rect class="eh-p eh-top" x="31" width="82"/>
-        ${[1, 2, 3].map(k => fx.map(x => `<g class="eh-l${k}"><rect class="eh-p" x="${x}" width="18"/>${k > 1 ? `<rect class="eh-rubber" x="${x - .6}" width="19.2" height="5" rx="2"/>` : ''}</g>`).join('')).join('')}
-        <g class="eh-thumb"><rect class="eh-p" x="98" y="140" width="19" height="34" rx="7"/><g class="eh-tip"><rect class="eh-p" x="98.5" y="112" width="18" height="33" rx="8"/></g></g></svg></div>
+      <div class="eh-hand"><p data-t="Prosthetic hand"></p><svg viewBox="14 6 130 204" aria-hidden="true">
+        ${FINGERS.map(([x, y, size, turn, colour]) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${size})" style="--eh:${colour}">${LINKS.map(([len], k) => `<g class="eh-j${k}"><rect class="eh-p" x="-9.5" y="${-len - (k === 2 ? 2 : 8)}" width="19" height="${len + (k === 2 ? 10 : 16)}" rx="9"/>${k ? `<rect class="eh-rubber" x="-10" y="${-len / 2 - 3}" width="20" height="5" rx="2"/>` : ''}<circle class="eh-pin" r="2.6"/>`).join('')}</g></g></g></g>`).join('')}
+        <path class="eh-cuff" d="M78 180H116L120 210H74Z"/><path class="eh-p" d="M85 106Q88 92 102 91Q118 91 120 108Q122 138 117 184H78Q70 168 74 150Q81 132 85 106Z"/><circle class="eh-pin" cx="97" cy="105" r="3"/>
+        <g class="eh-thumb" style="--eh:#565862"><rect class="eh-p" x="-10" y="-38" width="20" height="48" rx="10"/><g class="eh-tip"><rect class="eh-p" x="-9" y="-30" width="18" height="39" rx="9"/><circle class="eh-pin" r="2.6"/></g><circle class="eh-pin" r="3"/></g></svg></div>
       <div class="eh-raw"><p data-t="Muscle signal"></p><canvas aria-hidden="true"></canvas></div>
       <div class="eh-env"><p data-t="Filtered and amplified"></p><canvas aria-hidden="true"></canvas></div>`;
     const q = s => el.querySelector(s), [raw, env] = el.querySelectorAll('canvas'), btn = q('button');
     const limb = q('.eh-limb'), muscle = q('.eh-muscle'), pads = el.querySelectorAll('.eh-pad'), lead = q('.eh-lead'), wrist = q('.eh-wrist');
-    const links = [[q('.eh-top')], ...[1, 2, 3].map(k => [...el.querySelectorAll(`.eh-l${k}`)])], thumb = q('.eh-thumb'), tip = q('.eh-tip');
+    const joints = LINKS.map((_, k) => [...el.querySelectorAll(`.eh-j${k}`)]), thumb = q('.eh-thumb'), tip = q('.eh-tip');
+    const STEP = 1000 / 120, FLICK = 420; // ms
     const R = Array(N).fill(0), V = Array(N).fill(0);
-    let effort = 0, level = 0, fold = 0, closed = false, armed = false, t0 = -1e9, used = false, seen = false, run = 0, last = 0;
+    let effort = 0, level = 0, fold = 0, closed = false, armed = false, t0 = -1e9, used = false, seen = false, run = 0, last = 0, lag = 0;
     const tick = on => {
       effort += ((on ? 1 : .03) - effort) * .12;
       const s = (Math.random() + Math.random() + Math.random() - 1.5) / 1.5 * effort * 1.3;
@@ -55,18 +57,10 @@
       muscle.setAttribute('d', `M114 ${a + 19}C132 ${a + 19} 142 ${a + 22} 182 74`); muscle.style.opacity = .15 + f * .6;
       lead.setAttribute('d', `M17 ${b - 6}V152M86 ${b - 2}L116 152M124 ${b - 5}L132 152`);
     };
-    const hand = () => { // each link folds towards you; a folded link looks shorter, then points back down over the palm
-      const e = ease(fold); let y = 128, turn = 16;
-      LINKS.forEach(([len, bend], k) => {
-        turn += bend * e;
-        const to = y - len * Math.cos(turn * Math.PI / 180), top = Math.min(y, to) - (k ? 1 : 0), h = Math.max(Math.abs(y - to), 9) + (k ? 2 : 0);
-        links[k].forEach(n => {
-          const r = k ? n.firstElementChild : n; r.setAttribute('y', top.toFixed(1)); r.setAttribute('height', h.toFixed(1)); r.setAttribute('rx', k ? 5 : 4);
-          if (k > 1) n.lastElementChild.setAttribute('y', (top + h / 2 - 2.5).toFixed(1));
-        });
-        y = to;
-      });
-      thumb.setAttribute('transform', `rotate(${(62 - 98 * e).toFixed(1)} 107 170)`); tip.setAttribute('transform', `rotate(${(-12 - 30 * e).toFixed(1)} 107 143)`);
+    const hand = () => { // every joint really turns, each one carrying the links after it
+      const e = ease(fold), mix = (a, b) => (a + (b - a) * e).toFixed(1);
+      LINKS.forEach(([, open, shut], k) => joints[k].forEach(n => n.setAttribute('transform', `${k ? `translate(0 ${-LINKS[k - 1][0]}) ` : ''}rotate(${mix(-open, -shut)})`)));
+      thumb.setAttribute('transform', `translate(90 156) rotate(${mix(-66, -26)})`); tip.setAttribute('transform', `translate(0 -31) rotate(${mix(20, -32)})`);
     };
     const paint = (now = performance.now()) => {
       const css = getComputedStyle(el), v = n => css.getPropertyValue(n).trim(); // read live, so palette and dark mode changes show
@@ -75,7 +69,12 @@
     const loop = now => {
       if (!run) return;
       const dt = now - last;
-      if (dt > 15) { last = now; const on = now - t0 < 420; tick(on); tick(on); fold = clamp(fold + (closed ? 1 : -1) * Math.min(dt, 50) / 1500); paint(now); }
+      if (dt > 15) {
+        last = now; lag = Math.min(lag + dt, 1000);
+        for (; lag >= STEP; lag -= STEP) tick(now - lag - t0 < FLICK); // same signal on slow and fast screens
+        if (armed && now - t0 > FLICK + 150) { armed = false; closed = !closed; } // the signal is random, so a weak one still counts
+        fold = clamp(fold + (closed ? 1 : -1) * Math.min(dt, 100) / 1500); paint(now);
+      }
       run = requestAnimationFrame(loop);
     };
     const wake = () => { if (used && seen && !run) { last = performance.now(); run = requestAnimationFrame(loop); } };

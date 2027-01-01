@@ -1,6 +1,7 @@
 /* Freeze test slider. Mounts into every <div data-part="hygea-slider"></div>.
    The plot, its temperatures, ice ball sizes and times (0.25 to 25 min, one frame every 0.25 min)
-   are the frames of Louis's own isotherm animation. Nothing here is computed or made up. */
+   are the frames of Louis's own isotherm animation, cropped to the ice ball with its labels enlarged.
+   Nothing here is computed or made up. */
 (() => {
   const base = new URL('.', document.currentScript.src);
   const tr = s => (window.I18N ? window.I18N.t(s, s) : s);
@@ -10,19 +11,17 @@
   let count = 0;
   const mount = el => {
     const id = `hs-${++count}`;
-    el.innerHTML = `<div class="hs-plot"><canvas width="560" height="550" role="img"></canvas></div>
+    el.innerHTML = `<div class="hs-plot" data-zoom><canvas width="1044" height="988" role="img"></canvas></div>
       <div class="hs-side"><p class="hs-time"><output for="${id}"></output> <span data-t="min"></span></p>
       <div class="hs-key" aria-hidden="true"><div>${SCALE.map(c => `<i style="background:${c}"></i>`).join('')}</div><span style="top:0">21 °C</span><span style="top:37.5%">0 °C</span><span style="top:100%">-100 °C</span></div></div>
       <input type="range" id="${id}" min="0" max="99" value="40">`;
     const plot = el.querySelector('canvas'), pen = plot.getContext('2d'), range = el.querySelector('input'), out = el.querySelector('output');
-    // 100 frames in five pictures of 5 x 4. Plain pictures instead of a video, so dragging works in every browser
-    const sheets = []; let first = null;
-    const draw = () => {
-      const f = +range.value, want = Math.floor(f / 20);
-      if (sheets[want]) pen.drawImage(sheets[want], f % 5 * 560, Math.floor(f % 20 / 5) * 550, 560, 550, 0, 0, 560, 550);
-      else if (first) pen.drawImage(first, 0, 0, 560, 550);
+    // One picture per 0.25 min, drawn on a canvas. Plain pictures work in every browser and never wait for a video
+    const frames = Array(100).fill(null);
+    const draw = () => { // the wanted frame, or the nearest one that has arrived
+      for (let d = 0, f = +range.value; d < 100; d++) { const i = frames[f - d] || frames[f + d]; if (i) { pen.drawImage(i, 0, 0); return; } }
     };
-    const picture = (name, done) => { const i = new Image(); i.onload = () => { done(i); draw(); }; i.src = new URL(name, base); };
+    const fetchFrame = k => new Promise(done => { if (frames[k]) return done(); const i = new Image(); i.onload = () => { frames[k] = i; draw(); done(); }; i.onerror = done; i.src = new URL(`frames/${k}.webp`, base); });
     const seek = () => {
       const min = ((+range.value + 1) / 4).toFixed(2);
       out.textContent = min; range.setAttribute('aria-valuetext', `${min} ${tr('min')}`); range.style.setProperty('--at', `${range.value / .99}%`);
@@ -30,12 +29,15 @@
     };
     const text = () => { el.querySelectorAll('[data-t]').forEach(n => { n.textContent = tr(n.dataset.t); }); plot.setAttribute('aria-label', tr(CAP)); range.setAttribute('aria-label', tr(LABEL)); seek(); };
     range.addEventListener('input', seek);
-    range.addEventListener('keydown', e => e.stopPropagation()); // the gallery also listens for arrow keys
+    range.addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) e.stopPropagation(); }); // the gallery also listens for arrow keys
     document.addEventListener('langchange', text); text();
-    picture('freeze-start.webp', i => { first = i; });
+    fetchFrame(+range.value);
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect();
-      [2, 3, 1, 4, 0].forEach(k => picture(`freeze-${k + 1}.webp`, i => { sheets[k] = i; }));
+      // every 10th frame first, then the gaps, so dragging works across the whole test almost at once
+      const queue = [...Array(100).keys()].sort((a, b) => (a % 10 > 0) - (b % 10 > 0) || (a % 5 > 0) - (b % 5 > 0) || a - b);
+      const next = async () => { while (queue.length) await fetchFrame(queue.shift()); };
+      for (let i = 0; i < 6; i++) next();
     }, { rootMargin: '900px' });
     io.observe(el);
   };
