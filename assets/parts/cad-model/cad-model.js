@@ -45,16 +45,86 @@ function labels(el) {
 
 const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error(`could not load ${src}`)); document.head.append(s); });
 
+// Draws the same model without WebGL, for browsers where 3D graphics are switched off or have crashed.
+// Every triangle is filled by hand with a depth check. The light falling on each direction was measured
+// once from the WebGL version and is stored in LIGHT, for metal and for plain surfaces.
+const LIGHT = ['Nzk4OTo6Ozs7Ozo6OTg4Njg3OTk6Ozw9PTw7Ojk4NjY3ODc6PT4+Pj49PT05NjYzNjc5PT4/Pz8/Pz49PDc0MjU3PD5AQEFBQEA/Pz07MjA0Njs+QEFCQkJBQD8+OzEuMTU4PD9BQkJCQUA+PDkyLDAxNTk7PkJGREA9Ojg2MSsuLzY6PEZecmpPPjg3ODMrLzE7RkxgoMuxbEQ8QUg2LDE0QlRwe/j/x3BGRmBlNDA0Nk1TcXCUnoBYR1qMYjYzNzk+a1VWXGNeU1JraD46ODo9PkNdU2N/fWNUUUhEPzw9PkFER0pOVFVPV1VPSEQ/PkFDRUlMUFVdX15aU01IRA==', 'Nzg4OTk5Ojo6Ojo5OTk5ODk3ODg5Ojs7Ozs6OTk5ODg6OTc4PT4/Pz08Ozo5ODg4PDs7QENERUVDQT48Ojg4OD49QkZJS0tLSkhFQTw6ODhAQUhMT1FSUVBOS0dCPDk4Q0dNUlVYWVlYVlJOSEI7OkZLUldcX2FhX11YVE1HPztKUFhdY2dra2pmYFpUTUU/TlNcY2lvdHZzbmZgWVJKQ1JWYWhvdnx9enRsZV5YTUlWWWNrcnh+f313b2liWlFOWlxga3N4fH57d3FrY1lVUl1gYWZwdnl7eXZwamBbWVZgYWRnam5zdHNwamViXltZYWRlaGpsbW1sa2lmY2BeWw=='].map(t => Uint8Array.from(atob(t), c => c.charCodeAt(0))), PEAK = 11.0204;
+function plainRenderer(canvas, scene, cam) {
+  const pen = canvas.getContext('2d'), G = 16; let W = 0, H = 0, image, pixels, depth, sx, sy, sz, sl;
+  const maps = LIGHT.map(m => Float32Array.from(m, v => (v / 255) ** 2 * PEAK));
+  const film = x => { x *= 1.05 / .6; return clamp((x * (x + .0245786) - .000090537) / (x * (.983729 * x + .432951) + .238081), 0, 1); };
+  const screen = x => Math.round(255 * (x <= .0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - .055));
+  const tables = new Map(); // one 256-step colour ramp per material, from dark to fully lit
+  const ramp = m => {
+    if (!tables.has(m)) {
+      const c = [m.color.r, m.color.g, m.color.b], metal = m.metalness > .5, t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const e = (i / 255) ** 2 * PEAK, o = c.map(v => screen(film(v * e + (metal ? 0 : .04 * e))));
+        t[i] = (255 << 24 | o[2] << 16 | o[1] << 8 | o[0]) >>> 0;
+      }
+      tables.set(m, { t, tint: maps[metal ? 0 : 1] });
+    }
+    return tables.get(m);
+  };
+  const project = (o, normals, tint) => { // all corners of one mesh to screen positions, with their brightness
+    const p = o.geometry.attributes.position.array, n = p.length / 3, w = o.matrixWorld.elements, c = cam.position, f = cam.projectionMatrix.elements;
+    if (!sx || sx.length < n) { sx = new Float32Array(n); sy = new Float32Array(n); sz = new Float32Array(n); sl = new Float32Array(n); }
+    for (let i = 0, k = 0; i < n; i++, k += 3) {
+      const a = p[k], b = p[k + 1], d = p[k + 2], q = 1 / (c.z - (w[2] * a + w[6] * b + w[10] * d + w[14]));
+      sx[i] = ((w[0] * a + w[4] * b + w[8] * d + w[12] - c.x) * f[0] * q + 1) * W / 2; sy[i] = (1 - (w[1] * a + w[5] * b + w[9] * d + w[13] - c.y) * f[5] * q) * H / 2; sz[i] = q;
+      if (!normals) continue;
+      let x = w[0] * normals[k] + w[4] * normals[k + 1] + w[8] * normals[k + 2], y = w[1] * normals[k] + w[5] * normals[k + 1] + w[9] * normals[k + 2];
+      if (w[2] * normals[k] + w[6] * normals[k + 1] + w[10] * normals[k + 2] < 0) { x = -x; y = -y; } // seen from behind
+      const u = clamp((x + 1) / 2, 0, .9999) * (G - 1), v = clamp((y + 1) / 2, 0, .9999) * (G - 1), g = u | 0, h = (v | 0) * G, s = u - g, t = v - (v | 0);
+      sl[i] = Math.sqrt(((tint[h + g] * (1 - s) + tint[h + g + 1] * s) * (1 - t) + (tint[h + G + g] * (1 - s) + tint[h + G + g + 1] * s) * t) / PEAK) * 255;
+    }
+    return n;
+  };
+  const faces = (n, t) => {
+    for (let i = 0; i < n; i += 3) {
+      const ax = sx[i], ay = sy[i], bx = sx[i + 1], by = sy[i + 1], cx = sx[i + 2], cy = sy[i + 2], area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+      if (area > -.01 && area < .01) continue;
+      const top = Math.max(0, Math.ceil(Math.min(ay, by, cy) - .5)), end = Math.min(H - 1, Math.floor(Math.max(ay, by, cy) - .5));
+      const zx = ((sz[i + 1] - sz[i]) * (cy - ay) - (sz[i + 2] - sz[i]) * (by - ay)) / area, zy = ((sz[i + 2] - sz[i]) * (bx - ax) - (sz[i + 1] - sz[i]) * (cx - ax)) / area;
+      const lx = ((sl[i + 1] - sl[i]) * (cy - ay) - (sl[i + 2] - sl[i]) * (by - ay)) / area, ly = ((sl[i + 2] - sl[i]) * (bx - ax) - (sl[i + 1] - sl[i]) * (cx - ax)) / area;
+      for (let y = top; y <= end; y++) {
+        const m = y + .5; let l = 1e9, r = -1e9, x;
+        if (ay <= m !== by <= m) { x = ax + (m - ay) / (by - ay) * (bx - ax); if (x < l) l = x; if (x > r) r = x; }
+        if (by <= m !== cy <= m) { x = bx + (m - by) / (cy - by) * (cx - bx); if (x < l) l = x; if (x > r) r = x; }
+        if (cy <= m !== ay <= m) { x = cx + (m - cy) / (ay - cy) * (ax - cx); if (x < l) l = x; if (x > r) r = x; }
+        const from = Math.max(0, Math.ceil(l - .5)), to = Math.min(W - 1, Math.ceil(r - .5) - 1);
+        let z = sz[i] + (from + .5 - ax) * zx + (m - ay) * zy, e = sl[i] + (from + .5 - ax) * lx + (m - ay) * ly;
+        for (let k = y * W + from, stop = y * W + to; k <= stop; k++, z += zx, e += lx) if (z > depth[k]) { depth[k] = z; pixels[k] = t[e < 0 ? 0 : e > 255 ? 255 : e | 0]; }
+      }
+    }
+  };
+  const edges = n => {
+    for (let i = 0; i < n; i += 2) {
+      const dx = sx[i + 1] - sx[i], dy = sy[i + 1] - sy[i], steps = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
+      for (let j = 0; j < steps; j++) {
+        const t = j / steps, x = sx[i] + dx * t | 0, y = sy[i] + dy * t | 0; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+        const k = y * W + x, c = pixels[k]; if (!c || (sz[i] + (sz[i + 1] - sz[i]) * t) * 1.0015 < depth[k]) continue;
+        pixels[k] = (255 << 24 | ((c >> 16 & 255) * .58 + 11) << 16 | ((c >> 8 & 255) * .58 + 9) << 8 | (c & 255) * .58 + 9) >>> 0;
+      }
+    }
+  };
+  return {
+    size(w, h) { W = canvas.width = Math.round(w); H = canvas.height = Math.round(h); image = pen.createImageData(W, H); pixels = new Uint32Array(image.data.buffer); depth = new Float32Array(W * H); },
+    render() {
+      pixels.fill(0); depth.fill(0);
+      scene.traverse(o => { if (o.isMesh) { const { t, tint } = ramp(o.material); faces(project(o, o.geometry.attributes.normal.array, tint), t); } });
+      scene.traverse(o => { if (o.isLineSegments) edges(project(o)); });
+      pen.putImageData(image, 0, 0);
+    }
+  };
+}
+
 // Builds the live model. draw(yaw, pitch) gives back where the names go
-async function build(canvas) {
-  if (!window.CAD_THREE) await load(new URL('three-bundle.min.js?v=20270102b', base).href);
+async function build(canvas, changed) {
+  const file = new URL('three-bundle.min.js?v=20270102c', base).href;
+  if (!window.CAD_THREE) await load(file).catch(() => load(file)); // one more try if the connection drops
   const T = window.CAD_THREE, { RoomEnvironment } = T;
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 200);
-  const reflect = () => { scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .03).texture; };
-  reflect();
-  const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 6, 7); scene.add(key);
 
   const mat = (color, metalness = .9, roughness = .36) => new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide });
   const steel = mat(0x8d919c), dark = mat(0x4b4e57), black = mat(0x101114, .2, .7), green = mat(0x1d6b46, .1, .6), blue = mat(0x1a2fb0, .1, .45), brass = mat(0xb98a35);
@@ -179,16 +249,36 @@ async function build(canvas) {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   parts.forEach((_, i) => around(i, extent, 16, q => { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }));
 
+  // the graphics chip draws on its own canvas under the main one; if it is missing or fails, the plain renderer takes over
+  let chip = null, plain = null, W = 0, H = 0, sharp = 1, slow = 0;
+  const fallBack = () => { if (chip) { chip.domElement.remove(); chip = null; } plain = plainRenderer(canvas, scene, cam); if (W) plain.size(W * sharp, H * sharp); };
+  try {
+    const under = document.createElement('canvas'); under.setAttribute('aria-hidden', 'true');
+    chip = new T.WebGLRenderer({ canvas: under, antialias: true, alpha: true });
+    chip.toneMapping = T.ACESFilmicToneMapping; chip.toneMappingExposure = 1.05;
+    scene.environment = new T.PMREMGenerator(chip).fromScene(new RoomEnvironment(), .03).texture;
+    const key = new T.DirectionalLight(0xffffff, 2.2); key.position.set(-3, 6, 7); scene.add(key);
+    chip.render(scene, cam); if (chip.getContext().isContextLost()) throw new Error('graphics context lost');
+    under.addEventListener('webglcontextlost', () => { fallBack(); changed(); });
+    canvas.before(under);
+  } catch (err) { console.info('3D graphics are off in this browser, drawing the model without them'); fallBack(); }
+
   return {
-    reflect, // has to be made again if the browser takes the graphics memory back
     resize(w, h) {
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(w, h, false);
+      W = w; H = h; sharp = Math.min(devicePixelRatio, 2);
+      if (chip) { chip.setPixelRatio(sharp); chip.setSize(w, h, false); } else plain.size(w * sharp, h * sharp);
       const unit = (x1 - x0) / .9 * h / w; // height of the view
       cam.aspect = w / h; cam.position.set((x0 + x1) / 2, (y0 + y1) / 2 - .02 * unit, unit / (2 * Math.tan(cam.fov * Math.PI / 360)));
       cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     },
     draw(yaw, pitch) {
-      aim(yaw, pitch); renderer.render(scene, cam);
+      aim(yaw, pitch);
+      if (chip) chip.render(scene, cam);
+      else {
+        const t = performance.now(); plain.render();
+        slow = performance.now() - t > 14 ? slow + 1 : 0; // too slow to look smooth: draw fewer pixels
+        if (slow > 4 && sharp > 1) { sharp = Math.max(1, sharp * .8); slow = 0; plain.size(W * sharp, H * sharp); plain.render(); }
+      }
       const frac = q => { q.project(cam); return [(q.x + 1) / 2, (1 - q.y) / 2]; };
       const boxes = parts.map((_, i) => {
         const b = [1e9, 1e9, -1e9, -1e9];
@@ -205,13 +295,14 @@ function mount(el) {
   // a still picture with its names shows straight away; the live model replaces it once it is ready
   el.innerHTML = `<img src="${new URL('actuator.webp', base)}" alt=""><canvas tabindex="0" role="img"></canvas><svg aria-hidden="true">${NAMES.map(() => '<line/>').join('')}</svg>${NAMES.map(n => `<span class="cm-tag" data-t="${n}"></span>`).join('')}`;
   const canvas = el.querySelector('canvas'), names = labels(el), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let model = null, seen = false, run = 0, last = 0, drag = null, touched = false, clock = 0, jump = true;
+  let model = null, seen = false, run = 0, last = 0, drag = null, clock = 0, rest = 0, jump = true;
   const now = [0, 0], goal = [0, 0], speed = [0, 0]; // turn and tilt: where it is, where it is heading, how fast it glides
 
   const frame = t => {
     const dt = Math.min((t - last) / 1000, .05); last = t;
-    const sway = !touched && !calm.matches;
-    if (sway) { clock += dt; goal[0] = .5 * Math.sin(clock * .7); } // swings gently until someone takes hold of it
+    rest = drag ? 2.5 : Math.max(0, rest - dt);
+    const sway = !calm.matches;
+    if (sway && !rest) { clock += dt; goal[0] += .35 * Math.cos(clock * .7) * dt; } // swings gently, and again soon after someone lets go
     else if (!drag) for (const i of [0, 1]) { goal[i] += speed[i] * dt; speed[i] *= Math.exp(-dt * 3.2); }
     goal[1] = clamp(goal[1], -1.2, 1.2);
     for (const i of [0, 1]) now[i] += (goal[i] - now[i]) * (jump ? 1 : 1 - Math.exp(-dt * 16));
@@ -226,7 +317,7 @@ function mount(el) {
   new ResizeObserver(layout).observe(el);
   if (document.fonts) document.fonts.ready.then(layout);
 
-  canvas.addEventListener('pointerdown', e => { touched = true; drag = [e.clientX, e.clientY, e.timeStamp]; speed.fill(0); goal[0] = now[0]; goal[1] = now[1]; canvas.setPointerCapture(e.pointerId); wake(); });
+  canvas.addEventListener('pointerdown', e => { clock = 0; drag = [e.clientX, e.clientY, e.timeStamp]; speed.fill(0); goal[0] = now[0]; goal[1] = now[1]; canvas.setPointerCapture(e.pointerId); wake(); });
   canvas.addEventListener('pointermove', e => {
     if (!drag) return;
     const k = 3.1 / el.clientWidth, d = [(e.clientX - drag[0]) * k, (e.clientY - drag[1]) * k], dt = Math.max((e.timeStamp - drag[2]) / 1000, .004);
@@ -238,17 +329,13 @@ function mount(el) {
   canvas.addEventListener('keydown', e => {
     const d = { ArrowLeft: [-.2, 0], ArrowRight: [.2, 0], ArrowUp: [0, -.15], ArrowDown: [0, .15] }[e.key]; if (!d) return;
     e.preventDefault(); e.stopPropagation(); // the gallery also listens for arrow keys
-    touched = true; goal[0] += d[0]; goal[1] += d[1]; wake();
+    clock = 0; rest = 2.5; goal[0] += d[0]; goal[1] += d[1]; wake();
   });
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); el.classList.remove('live'); });
 
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; wake(); }).observe(el); // moves only while on screen
   const near = new IntersectionObserver(([e]) => { // loads shortly before it comes into view
     if (!e.isIntersecting) return; near.disconnect();
-    build(canvas).then(m => {
-      model = m; layout(); el.classList.add('live');
-      canvas.addEventListener('webglcontextrestored', () => { m.reflect(); layout(); el.classList.add('live'); }); // added here so it runs after three.js has recovered
-    }).catch(err => console.warn('Live 3D model unavailable, keeping the still picture', err));
+    build(canvas, () => layout()).then(m => { model = m; layout(); el.classList.add('live'); }).catch(err => console.warn('Live 3D model unavailable, keeping the still picture', err));
   }, { rootMargin: '600px' });
   near.observe(el);
 }
