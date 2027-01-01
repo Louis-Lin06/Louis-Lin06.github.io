@@ -93,24 +93,6 @@
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
     $$('.reveal, .gantt-grid.animate').forEach(el => revealIO.observe(el));
 
-    /* ---------- Count-up numbers ---------- */
-    const countIO = new IntersectionObserver((entries) => {
-        entries.forEach(en => {
-            if (!en.isIntersecting) return;
-            countIO.unobserve(en.target);
-            const el = en.target, end = parseInt(el.dataset.count, 10);
-            if (reduceMotion) { el.textContent = end; return; }
-            const t0 = performance.now(), dur = 1400;
-            const step = (t) => {
-                const p = Math.min(1, (t - t0) / dur);
-                el.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
-                if (p < 1) requestAnimationFrame(step);
-            };
-            requestAnimationFrame(step);
-        });
-    }, { threshold: 0.6 });
-    $$('[data-count]').forEach(el => countIO.observe(el));
-
     /* ---------- Parallax on the profile photo ---------- */
     const para = $('[data-parallax]');
     if (para && !reduceMotion) {
@@ -130,7 +112,7 @@
     const animIO = new IntersectionObserver((entries) => {
         entries.forEach(en => en.target.classList.toggle(en.target.classList.contains('hero-glow') ? 'paused' : 'anim-paused', !en.isIntersecting));
     });
-    $$('.hero-glow, .timeline-hint .arr, .badge-live, .hero .eyebrow .dot').forEach(el => animIO.observe(el));
+    $$('.hero-glow').forEach(el => animIO.observe(el));
 
     /* ---------- Pause autoplay videos when off-screen ---------- */
     const vidIO = new IntersectionObserver((entries) => {
@@ -366,38 +348,92 @@
     if (wrapper) {
         const grid = $('.gantt-grid', wrapper);
 
-        // Stagger the bar "draw-in" by start column
-        $$('.gantt-bar', grid).forEach(bar => {
-            const start = parseInt((bar.style.gridColumn || '1').split('/')[0], 10) || 1;
-            bar.style.setProperty('--d', `${0.15 + start * 0.025}s`);
+        const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const FIRST_YEAR = 2024;
+        const bars = $$('.gantt-bar', grid);
+
+        // Position in months since January of FIRST_YEAR. A day counts as a fraction of its month.
+        const at = (y, m, day) => (y - FIRST_YEAR) * 12 + (m - 1) + day / new Date(y, m, 0).getDate();
+        const startOf = (v) => { const [y, m, d] = v.split('-').map(Number); return at(y, m, d ? d - 1 : 0); };
+        const endOf = (v) => { const [y, m, d] = v.split('-').map(Number); return at(y, m, d || new Date(y, m, 0).getDate()); };
+
+        const marker = document.createElement('div');
+        marker.className = 'now-marker';
+        marker.style.left = '100%';
+        marker.appendChild(document.createElement('span'));
+
+        const calendarEnd = grid.firstElementChild; // generated cells go before the bars, in date order
+        const cell = (cls, column, row, text) => {
+            const el = document.createElement('div');
+            el.className = `${cls} gantt-auto`;
+            el.style.gridArea = `${row} / ${column}`;
+            el.append(text);
+            grid.insertBefore(el, calendarEnd);
+            return el;
+        };
+
+        // Put the Now label in the gap above the month names and start its line just below them
+        const placeNow = () => {
+            const month = $('.gantt-month', grid);
+            const pill = marker.firstChild;
+            pill.textContent = tr('__now', 'Now');
+            const top = month.offsetTop - pill.offsetHeight - 5;
+            marker.style.setProperty('--now-top', `${top}px`);
+            marker.style.setProperty('--line-top', `${month.offsetTop + month.offsetHeight + 4 - top}px`);
+        };
+
+        // Draw the calendar from January of FIRST_YEAR up to today, never beyond it
+        let drawnFor = '';
+        const draw = () => {
+            const d = new Date();
+            if (drawnFor === d.toDateString()) return;
+            drawnFor = d.toDateString();
+            const today = Math.max(1, at(d.getFullYear(), d.getMonth() + 1, d.getDate()));
+            const count = Math.ceil(today);          // columns, including the month in progress
+            const last = today - (count - 1);        // how much of that month has passed
+            grid.style.setProperty('--units', today);
+            grid.style.gridTemplateColumns = `${count > 1 ? `repeat(${count - 1}, minmax(0, 1fr)) ` : ''}minmax(0, ${last}fr)`;
+
+            $$('.gantt-auto', grid).forEach(el => el.remove());
+            for (let i = 0; i < count; i++) {
+                const el = cell('gantt-month', i + 1, 2, tr(MONTHS[i % 12], MONTHS[i % 12]));
+                el.dataset.month = MONTHS[i % 12];
+                if (i === count - 1 && last < 0.9) el.classList.add('is-partial');
+            }
+            for (let y = 0; y * 12 < count; y++) {
+                const label = document.createElement('span');
+                label.textContent = FIRST_YEAR + y;
+                cell('gantt-year', 1, 1, label).style.gridArea = `1 / ${y * 12 + 1} / 2 / ${Math.min(count, (y + 1) * 12) + 1}`;
+            }
+
+            bars.forEach(bar => {
+                const from = startOf(bar.dataset.start);
+                const to = bar.dataset.end === 'present' ? today : Math.min(today, endOf(bar.dataset.end));
+                bar.hidden = to <= from;
+                if (bar.hidden) return;
+                const c0 = Math.floor(from), c1 = Math.ceil(to);
+                const span = Math.min(c1, today) - c0;   // months covered by the grid area
+                bar.style.gridColumn = `${c0 + 1} / ${c1 + 1}`;
+                bar.style.marginLeft = `calc(${((from - c0) / span) * 100}% + 3px)`;
+                bar.style.marginRight = `calc(${((Math.min(c1, today) - to) / span) * 100}% + 3px)`;
+                bar.style.setProperty('--d', `${0.1 + from * 0.012}s`);
+            });
+            placeNow();
+        };
+
+        bars.forEach(bar => {
             const t = $('.bar-title', bar), s = $('.bar-subtitle', bar);
             if (t && !bar.title) bar.title = `${t.textContent}${s ? ' · ' + s.textContent : ''}`;
         });
-
-        // "Now" marker at today's month (only if it falls within 2024 to 2026)
-        const d = new Date();
-        const idx = (d.getFullYear() - 2024) * 12 + d.getMonth() + (d.getDate() - 1) / 31;
-        if (idx >= 0 && idx < 36) {
-            const m = document.createElement('div');
-            m.className = 'now-marker';
-            m.style.left = `${(idx / 36) * 100}%`;
-            m.innerHTML = `<span>${tr('__now', 'Now')}</span>`;
-            grid.appendChild(m);
-            // Put the label in the gap above the month names and start the line just below them
-            const month = $('.gantt-month', grid);
-            const placeNow = () => {
-                if (!month) return;
-                const pill = m.firstChild;
-                const top = month.offsetTop - pill.offsetHeight - 5;
-                m.style.setProperty('--now-top', `${top}px`);
-                m.style.top = `${top}px`;
-                m.style.setProperty('--line-top', `${month.offsetTop + month.offsetHeight + 4 - top}px`);
-            };
+        grid.appendChild(marker);
+        draw();
+        window.addEventListener('resize', placeNow);
+        window.addEventListener('load', placeNow);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); }); // tab left open overnight
+        document.addEventListener('langchange', () => {
+            $$('.gantt-month', grid).forEach(el => { el.textContent = tr(el.dataset.month, el.dataset.month); });
             placeNow();
-            window.addEventListener('resize', placeNow);
-            window.addEventListener('load', placeNow);
-            document.addEventListener('langchange', () => { m.firstChild.textContent = tr('__now', 'Now'); placeNow(); });
-        }
+        });
 
         // Start scrolled to the present
         const toPresent = () => { wrapper.scrollLeft = wrapper.scrollWidth; };

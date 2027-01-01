@@ -507,19 +507,19 @@ window.I18N_DATA = {
   "Peking, China",
   "Pekín, China"
  ],
- "Sept 2026 - Present": [
-  "2026年9月 – 至今",
-  "2026年9月 – 至今",
-  "Sep 2026 – Sekarang",
-  "Sept. 2026 – heute",
-  "sept. 2026 – actualidad"
+ "Sept 2026 - Dec 2026": [
+  "2026年9月 – 2026年12月",
+  "2026年9月 – 2026年12月",
+  "Sep 2026 – Des 2026",
+  "Sept. 2026 – Dez. 2026",
+  "sept. 2026 – dic. 2026"
  ],
- "Developing a soft cryoablation needle for natural-orifice treatment of in situ and superficial carcinomas of the bronchial mucosa and submucosa, researching current clinical procedures to fit the device into existing workflows, and mechanically testing R&D prototypes.": [
+ "Developed a soft cryoablation needle for natural-orifice treatment of in situ and superficial carcinomas of the bronchial mucosa and submucosa, researching current clinical procedures to fit the device into existing workflows, and mechanically testing R&D prototypes.": [
   "参与研发一款经自然腔道进行冷冻消融的软性冷冻针，用于治疗支气管黏膜及黏膜下层的原位癌和浅表癌；调研现行临床术式，使器械融入现有诊疗流程，并对研发原型进行力学测试。",
   "參與研發一款經自然孔道進行冷凍消融的軟性冷凍針，用於治療支氣管黏膜及黏膜下層的原位癌與表淺癌；研究現行臨床術式，使器械融入既有診療流程，並對研發原型進行機械性能測試。",
   "Mengembangkan jarum kriogenik fleksibel untuk krioablasi melalui lubang alami tubuh guna mengobati karsinoma in situ dan superfisial pada mukosa dan submukosa bronkus, meneliti prosedur klinis saat ini agar perangkat terintegrasi dengan alur kerja yang ada, serta melakukan uji mekanis prototipe R&D.",
   "Entwicklung einer flexiblen Kryonadel zur Kryoablation über natürliche Körperöffnungen bei oberflächlichen und In-situ-Karzinomen der Bronchialmukosa und -submukosa, Analyse aktueller klinischer Verfahren zur Einbindung des Produkts in bestehende Abläufe sowie mechanische Prüfung von F&E-Prototypen.",
-  "Desarrollo una aguja criogénica flexible para crioablación por orificios naturales en carcinomas in situ y superficiales de la mucosa y la submucosa bronquiales, investigo los procedimientos clínicos actuales para integrar el dispositivo en los flujos de trabajo existentes y realizo ensayos mecánicos de prototipos de I+D."
+  "Desarrollé una aguja criogénica flexible para crioablación por orificios naturales en carcinomas in situ y superficiales de la mucosa y la submucosa bronquiales, investigué los procedimientos clínicos actuales para integrar el dispositivo en los flujos de trabajo existentes y realicé ensayos mecánicos de prototipos de I+D."
  ],
  "Engineered Python simulations to model theoretical ice ball growth geometries within tissue phantoms, calculating surrounding power dissipation and evaluating phase-change thermodynamics.": [
   "编写 Python 仿真程序，模拟组织仿体中冰球的理论生长几何形态，计算周围的功率耗散并评估相变热力学。",
@@ -542,12 +542,12 @@ window.I18N_DATA = {
   "Auswertung experimenteller thermodynamischer Daten zur Aufstellung von Wärmeverlustgleichungen und zur Bestimmung des effektiven Behandlungsvolumens kryogener Geräte; Festlegung von Basiskennzahlen als Grundlage für künftige Hardwareoptimierungen.",
   "Analicé datos termodinámicos experimentales para formular ecuaciones de pérdida de calor y determinar el volumen de tratamiento efectivo de los dispositivos criogénicos, estableciendo métricas de referencia para orientar futuras optimizaciones del hardware."
  ],
- "Supporting international sales of Hygea’s AI CAM capsule endoscopy system to clients in Malaysia, Saudi Arabia and the UAE, presenting the product, answering technical questions and interpreting in client meetings.": [
+ "Supported international sales of Hygea’s AI CAM capsule endoscopy system to clients in Malaysia, Saudi Arabia and the UAE, presenting the product, answering technical questions and interpreting in client meetings.": [
   "协助海杰亚 AI CAM 胶囊内镜系统的国际销售，服务马来西亚、沙特阿拉伯和阿联酋客户，在客户会议中进行产品介绍、解答技术问题并担任中英文口译。",
   "協助海傑亞 AI CAM 膠囊內視鏡系統的國際銷售，服務馬來西亞、沙烏地阿拉伯及阿拉伯聯合大公國客戶，於客戶會議中進行產品簡報、解答技術問題並擔任中英口譯。",
   "Mendukung penjualan internasional sistem endoskopi kapsul AI CAM milik Hygea kepada klien di Malaysia, Arab Saudi, dan UEA dengan mempresentasikan produk, menjawab pertanyaan teknis, serta menjadi juru bahasa dalam pertemuan klien.",
   "Unterstützung des internationalen Vertriebs des Kapselendoskopiesystems AI CAM von Hygea an Kunden in Malaysia, Saudi-Arabien und den VAE; Produktpräsentationen, Beantwortung technischer Fragen und Dolmetschen in Kundenterminen.",
-  "Apoyo las ventas internacionales del sistema de endoscopia por cápsula AI CAM de Hygea a clientes de Malasia, Arabia Saudita y los Emiratos Árabes Unidos: presento el producto, respondo preguntas técnicas e interpreto en las reuniones con clientes."
+  "Apoyé las ventas internacionales del sistema de endoscopia por cápsula AI CAM de Hygea a clientes de Malasia, Arabia Saudita y los Emiratos Árabes Unidos: presenté el producto, respondí preguntas técnicas e interpreté en las reuniones con clientes."
  ],
  "Hygea cryoablation system in the lab": [
   "实验室中的海杰亚冷冻消融系统",
@@ -962,12 +962,12 @@ window.I18N_DATA = {
   "UW Biomechatronics Club",
   "UW Biomechatronics Club"
  ],
- "Sept 2024 - Present": [
-  "2024年9月 – 至今",
-  "2024年9月 – 至今",
-  "Sep 2024 – Sekarang",
-  "Sept. 2024 – heute",
-  "sept. 2024 – actualidad"
+ "Sept 2025 - Dec 2026": [
+  "2025年9月 – 2026年12月",
+  "2025年9月 – 2026年12月",
+  "Sep 2025 – Des 2026",
+  "Sept. 2025 – Dez. 2026",
+  "sept. 2025 – dic. 2026"
  ],
  "3D Printing": [
   "3D 打印",
@@ -983,12 +983,12 @@ window.I18N_DATA = {
   "Systemintegration",
   "Integración de sistemas"
  ],
- "Leading the Mechanical Subteam in the design and early-stage development of a lower-body exoskeleton for the ACE 2026 Competition, drafting CAD models for a custom cycloidal gearbox and planning mechanical systems with safety and modularity in mind.": [
+ "Led the Mechanical Subteam in the design and early-stage development of a lower-body exoskeleton for the ACE 2026 Competition, drafting CAD models for a custom cycloidal gearbox and planning mechanical systems with safety and modularity in mind.": [
   "带领机械小组为 ACE 2026 竞赛设计和前期开发下肢外骨骼，绘制定制摆线减速器的 CAD 模型，并以安全性和模块化为原则规划机械系统。",
   "帶領機械小組為 ACE 2026 競賽進行下肢外骨骼的設計與前期開發，繪製客製化擺線減速機的 CAD 模型，並以安全性與模組化為原則規劃機械系統。",
   "Memimpin subtim mekanis dalam perancangan dan pengembangan tahap awal eksoskeleton tubuh bagian bawah untuk Kompetisi ACE 2026, menyusun model CAD untuk gearbox sikloidal khusus, dan merencanakan sistem mekanis dengan mengutamakan keselamatan dan modularitas.",
   "Leitung des Mechanik-Teilteams bei Konstruktion und Frühentwicklung eines Exoskeletts für die untere Extremität im Rahmen des ACE-2026-Wettbewerbs; Erstellung von CAD-Modellen für ein eigens konstruiertes Zykloidgetriebe und Planung der mechanischen Systeme mit Fokus auf Sicherheit und Modularität.",
-  "Lidero el subequipo mecánico en el diseño y el desarrollo inicial de un exoesqueleto de miembros inferiores para la competencia ACE 2026, elaborando modelos CAD de un reductor cicloidal a medida y planificando los sistemas mecánicos con énfasis en la seguridad y la modularidad."
+  "Lideré el subequipo mecánico en el diseño y el desarrollo inicial de un exoesqueleto de miembros inferiores para la competencia ACE 2026, elaborando modelos CAD de un reductor cicloidal a medida y planificando los sistemas mecánicos con énfasis en la seguridad y la modularidad."
  ],
  "Applied skills from previous robotic hand projects, including 3D printing, assembly, and integration of mechanical components, to develop reliable prototypes and ensure seamless hardware functionality.": [
   "运用此前机器人手项目中积累的 3D 打印、装配和机械部件集成经验，开发可靠的原型，确保硬件顺畅运行。",
@@ -997,12 +997,12 @@ window.I18N_DATA = {
   "Anwendung von Kenntnissen aus früheren Roboterhand-Projekten, darunter 3D-Druck, Montage und Integration mechanischer Komponenten, zur Entwicklung zuverlässiger Prototypen mit reibungslos funktionierender Hardware.",
   "Apliqué conocimientos adquiridos en proyectos anteriores de manos robóticas, como impresión 3D, ensamblaje e integración de componentes mecánicos, para desarrollar prototipos fiables y garantizar el buen funcionamiento del hardware."
  ],
- "Coordinating with other subteam leads and leveraging Arduino and biosensor experience to guide system integration, iterative design, and multidisciplinary collaboration.": [
+ "Coordinated with other subteam leads and leveraging Arduino and biosensor experience to guide system integration, iterative design, and multidisciplinary collaboration.": [
   "与其他小组负责人协作，借助 Arduino 和生物传感器方面的经验，推动系统集成、迭代设计和跨学科合作。",
   "與其他小組負責人協作，運用 Arduino 與生物感測器方面的經驗，推動系統整合、迭代設計與跨領域合作。",
   "Berkoordinasi dengan ketua subtim lainnya serta memanfaatkan pengalaman dengan Arduino dan biosensor untuk mengarahkan integrasi sistem, desain iteratif, dan kolaborasi multidisiplin.",
   "Abstimmung mit den Leitern der anderen Teilteams; Steuerung von Systemintegration, iterativer Entwicklung und interdisziplinärer Zusammenarbeit auf Basis von Erfahrung mit Arduino und Biosensoren.",
-  "Me coordino con los líderes de los demás subequipos y aprovecho mi experiencia con Arduino y biosensores para orientar la integración de sistemas, el diseño iterativo y la colaboración multidisciplinaria."
+  "Me coordiné con los líderes de los demás subequipos y aproveché mi experiencia con Arduino y biosensores para orientar la integración de sistemas, el diseño iterativo y la colaboración multidisciplinaria."
  ],
  "SolidWorks assembly of the custom exoskeleton actuator and motor shell.": [
   "定制外骨骼执行器与电机外壳的 SolidWorks 装配体。",
@@ -1392,11 +1392,11 @@ window.I18N_DATA = {
   "Mi experiencia abarca <strong>diseño mecánico, electrónica y software</strong>. He diseñado y construido sistemas mecánicos, he trabajado con PCB y circuitos, he escrito firmware para motores y sistemas basados en EMG, y he desarrollado software y aplicaciones web. Gracias a estos proyectos, he aprendido a resolver problemas tanto de hardware como de software y a adaptarme cuando las cosas no salen como esperaba."
  ],
  "home.about.p3": [
-  "工程最吸引我的地方，是<strong>可以用不同的方式去解决同一个问题</strong>。答案往往不止一个，我喜欢不断尝试、制作、测试和改进，直到找到可行的方案。这个作品集收录了体现这一过程的项目，从肌电控制的假肢手，到正在进行中的下肢外骨骼，以及一路上我所打造的软硬件。",
-  "工程最吸引我的地方，是<strong>可以用不同的方式去解決同一個問題</strong>。正確答案不一定只有一個，我喜歡不斷嘗試、製作、測試和改進，直到找到可行的方案。這個作品集收錄了反映這個過程的專案，從肌電控制的義手，到仍在進行中的下肢外骨骼，以及一路上我所打造的軟硬體。",
-  "Hal yang paling saya sukai dari dunia teknik adalah <strong>kebebasan untuk mendekati sebuah masalah dengan berbagai cara</strong>. Jawaban yang benar tidak selalu hanya satu, dan saya senang bereksperimen, membangun, menguji, dan menyempurnakan hingga menemukan pendekatan yang berhasil. Portofolio ini merupakan kumpulan proyek yang mencerminkan proses tersebut, mulai dari tangan prostetik yang dikendalikan EMG hingga proyek eksoskeleton tubuh bagian bawah yang masih berlangsung, beserta perangkat keras dan perangkat lunak yang saya bangun di sepanjang perjalanan itu.",
-  "Was mich an der Ingenieursarbeit am meisten begeistert, ist <strong>die Freiheit, ein Problem auf unterschiedliche Weise anzugehen</strong>. Es gibt nicht immer nur eine richtige Lösung, und ich experimentiere, baue, teste und verbessere gern so lange, bis ich einen Ansatz finde, der funktioniert. Dieses Portfolio zeigt Projekte, die diesen Prozess widerspiegeln: von einer EMG-gesteuerten Handprothese über ein aktuelles Exoskelett-Projekt für die untere Extremität bis hin zur Hardware und Software, die ich dabei entwickelt habe.",
-  "Lo que más disfruto de la ingeniería es <strong>la libertad de abordar un problema de distintas maneras</strong>. No siempre hay una única respuesta correcta, y me gusta experimentar, construir, probar y perfeccionar hasta encontrar un enfoque que funcione. Este portafolio reúne proyectos que reflejan ese proceso, desde una prótesis de mano controlada por EMG hasta un exoesqueleto de miembros inferiores aún en desarrollo, junto con el hardware y el software que he creado por el camino."
+  "工程最吸引我的地方，是<strong>可以用不同的方式去解决同一个问题</strong>。答案往往不止一个，我喜欢不断尝试、制作、测试和改进，直到找到可行的方案。这个作品集收录了体现这一过程的项目，从肌电控制的假肢手，到下肢外骨骼，以及一路上我所打造的软硬件。",
+  "工程最吸引我的地方，是<strong>可以用不同的方式去解決同一個問題</strong>。正確答案不一定只有一個，我喜歡不斷嘗試、製作、測試和改進，直到找到可行的方案。這個作品集收錄了反映這個過程的專案，從肌電控制的義手，到下肢外骨骼，以及一路上我所打造的軟硬體。",
+  "Hal yang paling saya sukai dari dunia teknik adalah <strong>kebebasan untuk mendekati sebuah masalah dengan berbagai cara</strong>. Jawaban yang benar tidak selalu hanya satu, dan saya senang bereksperimen, membangun, menguji, dan menyempurnakan hingga menemukan pendekatan yang berhasil. Portofolio ini merupakan kumpulan proyek yang mencerminkan proses tersebut, mulai dari tangan prostetik yang dikendalikan EMG hingga proyek eksoskeleton tubuh bagian bawah, beserta perangkat keras dan perangkat lunak yang saya bangun di sepanjang perjalanan itu.",
+  "Was mich an der Ingenieursarbeit am meisten begeistert, ist <strong>die Freiheit, ein Problem auf unterschiedliche Weise anzugehen</strong>. Es gibt nicht immer nur eine richtige Lösung, und ich experimentiere, baue, teste und verbessere gern so lange, bis ich einen Ansatz finde, der funktioniert. Dieses Portfolio zeigt Projekte, die diesen Prozess widerspiegeln: von einer EMG-gesteuerten Handprothese über ein Exoskelett-Projekt für die untere Extremität bis hin zur Hardware und Software, die ich dabei entwickelt habe.",
+  "Lo que más disfruto de la ingeniería es <strong>la libertad de abordar un problema de distintas maneras</strong>. No siempre hay una única respuesta correcta, y me gusta experimentar, construir, probar y perfeccionar hasta encontrar un enfoque que funcione. Este portafolio reúne proyectos que reflejan ese proceso, desde una prótesis de mano controlada por EMG hasta un exoesqueleto de miembros inferiores, junto con el hardware y el software que he creado por el camino."
  ],
  "home.skills.title": [
   "三个领域，<br>一个系统。",

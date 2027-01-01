@@ -25,7 +25,22 @@
 
     const detect = () => (hasChoice ? saved : 'en');
 
+    /* Moving between pages is noted on click, because some browsers and privacy settings hide the referrer */
+    const MOVE = 'site-internal-move';
+    let movedWithinSite = false;
+    try {
+        movedWithinSite = Date.now() - Number(sessionStorage.getItem(MOVE) || 0) < 30000;
+        sessionStorage.removeItem(MOVE);
+    } catch { /* private mode */ }
+    document.addEventListener('click', (e) => {
+        const a = e.target.closest('a[href]');
+        if (!a || a.target === '_blank' || a.hasAttribute('download') || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        if (a.origin !== location.origin || (a.pathname === location.pathname && a.hash)) return;
+        try { sessionStorage.setItem(MOVE, String(Date.now())); } catch { /* private mode */ }
+    });
+
     const isNewArrival = () => {
+        if (movedWithinSite) return false;
         let type = 'navigate';
         try { const n = performance.getEntriesByType('navigation')[0]; if (n) type = n.type; } catch { /* old browser */ }
         if (type === 'reload' || type === 'back_forward') return false;

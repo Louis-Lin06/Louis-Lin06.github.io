@@ -13,7 +13,9 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="assets/site.css?v=20261111a">
+    <link rel="stylesheet" href="assets/site.css?v=20270101a">
+    <link rel="stylesheet" href="assets/parts/cad-model/cad-model.css?v=20270101a">
+    <link rel="stylesheet" href="assets/parts/emg-hand/emg-hand.css?v=20270101a">
     <script>
         /* If a non-English language was chosen before, hide the page for a moment while it is applied, to avoid a flash of English */
         (function () { try { var s = localStorage.getItem('site-language');
@@ -71,7 +73,6 @@
         <section class="page-hero page-header">
             <div class="hero-glow" aria-hidden="true"><span></span><span></span></div>
             <div class="container">
-                <p class="eyebrow proj fade-up" style="--d:0s">Projects</p>
                 <h1 class="display split" data-i18n="proj.title">Featured Projects</h1>
                 <p class="lead fade-up" style="--d:.5s">Hardware design, firmware development, and prototyping.</p>
                 <div class="facts fade-up" style="--d:.7s">
@@ -92,15 +93,14 @@
                 <article class="entry is-proj project-section reveal" id="exo" data-spy-section>
                     <div class="entry-grid">
                         <div class="entry-info">
-                            <div class="entry-top"><span class="badge-live">Current</span></div>
-                            <h3 class="entry-title project-title">Lower-Body Exoskeleton</h3>
+                            <h2 class="entry-title project-title">Lower-Body Exoskeleton</h2>
                             <p class="entry-role project-meta">Mechanical Team Lead</p>
-                            <div class="entry-meta"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.7 3.1 2.6 3.5 5.2"/></svg>UW Biomechatronics Club</span><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sept 2024 - Present</span></div>
+                            <div class="entry-meta"><span class="chip">UW Biomechatronics Club</span><span class="chip">Sept 2025 - Dec 2026</span></div>
                             <div class="tech project-tech"><span>SolidWorks</span><span>Arduino</span><span>3D Printing</span><span>Systems Integration</span></div>
                             <ul class="entry-list project-desc">
-                                <li>Leading the Mechanical Subteam in the design and early-stage development of a lower-body exoskeleton for the ACE 2026 Competition, drafting CAD models for a custom cycloidal gearbox and planning mechanical systems with safety and modularity in mind.</li>
+                                <li>Led the Mechanical Subteam in the design and early-stage development of a lower-body exoskeleton for the ACE 2026 Competition, drafting CAD models for a custom cycloidal gearbox and planning mechanical systems with safety and modularity in mind.</li>
                                 <li>Applied skills from previous robotic hand projects, including 3D printing, assembly, and integration of mechanical components, to develop reliable prototypes and ensure seamless hardware functionality.</li>
-                                <li>Coordinating with other subteam leads and leveraging Arduino and biosensor experience to guide system integration, iterative design, and multidisciplinary collaboration.</li>
+                                <li>Coordinated with other subteam leads and leveraging Arduino and biosensor experience to guide system integration, iterative design, and multidisciplinary collaboration.</li>
                             </ul>
                         </div>
                         <div class="entry-media">
@@ -108,16 +108,8 @@
                             <div class="gallery carousel-container" data-gallery>
                                 <div class="gallery-track carousel-track" tabindex="0" role="region" aria-label="Lower-Body Exoskeleton photos">
                                     <figure class="gallery-slide carousel-slide">
-                                        <button class="gallery-media fill-cover" type="button" aria-label="Enlarge image: SolidWorks assembly of the custom exoskeleton actuator and motor shell."><img src="images/fill/exo-actuator-with-motor-shell-cad.webp" data-full="images/exo-actuator-with-motor-shell-cad.webp" alt="Actuator CAD" loading="lazy" decoding="async"></button>
-                                        <figcaption class="gallery-caption carousel-caption">SolidWorks assembly of the custom exoskeleton actuator and motor shell.</figcaption>
-                                    </figure>
-                                    <figure class="gallery-slide carousel-slide">
-                                        <button class="gallery-media fill-cover" type="button" aria-label="Enlarge image: CAD modeling of the motor controller housing and motor mount integration."><img src="images/fill/exo-cad-of-motor-controller-and-motor-mount.webp" data-full="images/exo-cad-of-motor-controller-and-motor-mount.webp" alt="Motor Controller CAD" loading="lazy" decoding="async"></button>
-                                        <figcaption class="gallery-caption carousel-caption">CAD modeling of the motor controller housing and motor mount integration.</figcaption>
-                                    </figure>
-                                    <figure class="gallery-slide carousel-slide">
-                                        <button class="gallery-media fill-cover" type="button" aria-label="Enlarge image: Exploded view detailing the structural mounting plates and internal housing."><img src="images/fill/exo-cad-of-motor-controller-and-motor-mount-p2.webp" data-full="images/exo-cad-of-motor-controller-and-motor-mount-p2.webp" alt="Exploded CAD View" loading="lazy" decoding="async"></button>
-                                        <figcaption class="gallery-caption carousel-caption">Exploded view detailing the structural mounting plates and internal housing.</figcaption>
+                                        <div class="gallery-media" data-part="cad-model"></div>
+                                        <figcaption class="gallery-caption carousel-caption">Drag to turn it. Redrawn from my SolidWorks CAD, so sizes are approximate.</figcaption>
                                     </figure>
                                     <figure class="gallery-slide carousel-slide">
                                         <button class="gallery-media fill-cover" type="button" aria-label="Enlarge image: Physical fabrication and assembly of the Mark 1 aluminum exoskeleton frame."><img src="images/fill/exo-mark-1-p2.webp" data-full="images/exo-mark-1-p2.webp" alt="Mark 1 Frame Fabrication" loading="lazy" decoding="async"></button>
@@ -144,9 +136,9 @@
                     <div class="entry-grid">
                         <div class="entry-info">
                             
-                            <h3 class="entry-title project-title">EMG Controlled Prosthetic Hand</h3>
+                            <h2 class="entry-title project-title">EMG Controlled Prosthetic Hand</h2>
                             <p class="entry-role project-meta">Independent Hardware Project</p>
-                            <div class="entry-meta"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>May 2026 - Aug 2026</span></div>
+                            <div class="entry-meta"><span class="chip">May 2026 - Aug 2026</span></div>
                             <div class="tech project-tech"><span>C++</span><span>Arduino Uno</span><span>Custom PCBs</span><span>Signal Filtering</span></div>
                             <ul class="entry-list project-desc">
                                 <li>Engineered a tendon-driven, myoelectric prosthetic hand prototype using forearm sensors to translate muscle signals into mechanical actuation.</li>
@@ -158,6 +150,10 @@
                             <!-- ALBUM SCROLL FEATURE -->
                             <div class="gallery carousel-container" data-gallery>
                                 <div class="gallery-track carousel-track" tabindex="0" role="region" aria-label="EMG Controlled Prosthetic Hand photos">
+                                    <figure class="gallery-slide carousel-slide">
+                                        <div class="gallery-media" data-part="emg-hand"></div>
+                                        <figcaption class="gallery-caption carousel-caption">Tap the forearm to flick the wrist. One flick closes the hand, the next opens it. Simulated signal.</figcaption>
+                                    </figure>
                                     <figure class="gallery-slide carousel-slide">
                                         <div class="gallery-media is-video fill-blur" style="--fill: url('/images/fill/prosthetic-vid-poster-bg.webp')"><video poster="images/prosthetic-vid-poster.jpg" autoplay loop muted playsinline preload="auto" aria-label="Live testing of the tendon-driven prosthetic hand actuation."><source src="images/prosthetic-hand-demo.mp4" type="video/mp4"><source src="images/prosthetic-hand-demo.webm" type="video/webm"></video></div>
                                         <figcaption class="gallery-caption carousel-caption">Live testing of the tendon-driven prosthetic hand actuation.</figcaption>
@@ -201,9 +197,9 @@
                     <div class="entry-grid">
                         <div class="entry-info">
                             
-                            <h3 class="entry-title project-title">Robotic Hand Support Mechanism</h3>
+                            <h2 class="entry-title project-title">Robotic Hand Support Mechanism</h2>
                             <p class="entry-role project-meta">Academic Design Project</p>
-                            <div class="entry-meta"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sept 2024 - April 2025</span></div>
+                            <div class="entry-meta"><span class="chip">Sept 2024 - April 2025</span></div>
                             <div class="tech project-tech"><span>MyoWare Biosensors</span><span>Hardware Validation</span><span>Mechanics</span></div>
                             <ul class="entry-list project-desc">
                                 <li>Assembled a functional biomechanical prototype, integrating MyoWare surface electromyography (EMG) sensors with an Arduino Uno to control a unified grasp mechanism.</li>
@@ -254,9 +250,9 @@
                     <div class="entry-grid">
                         <div class="entry-info">
                             
-                            <h3 class="entry-title project-title">Adaptive Paddleboard</h3>
+                            <h2 class="entry-title project-title">Adaptive Paddleboard</h2>
                             <p class="entry-role project-meta">Accessible Design for Cerebral Palsy</p>
-                            <div class="entry-meta"><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.9.7 3.1 2.6 3.5 5.2"/></svg>In collaboration with KidsAbility</span><span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Sept 2024 - Dec 2024</span></div>
+                            <div class="entry-meta"><span class="chip">In collaboration with KidsAbility</span><span class="chip">Sept 2024 - Dec 2024</span></div>
                             <div class="tech project-tech"><span>Mechanical Prototyping</span><span>Human-Centered Design</span></div>
                             <ul class="entry-list project-desc">
                                 <li>Collaborated with KidsAbility to conduct human factors research, conceptualizing and designing a novel paddleboard support system for teenagers with mild spastic cerebral palsy.</li>
@@ -321,14 +317,18 @@
                 <a href="https://github.com/louis-lin06" target="_blank" rel="noopener">GitHub</a>
             </nav>
             <div class="footer-content">
-                <span>© 2026 Louis Lin</span>
+                <span>© 2027 Louis Lin</span>
                 <span>Built with GitHub Pages</span>
             </div>
         </div>
     </footer>
 
-    <script src="assets/i18n-data.js?v=20261111a"></script>
-    <script src="assets/i18n.js?v=20261111a"></script>
-    <script src="assets/site.js?v=20261111a"></script>
+    <script src="assets/i18n-data.js?v=20270101a"></script>
+    <script src="assets/parts/cad-model/strings.js?v=20270101a"></script>
+    <script src="assets/parts/emg-hand/strings.js?v=20270101a"></script>
+    <script src="assets/i18n.js?v=20270101a"></script>
+    <script src="assets/parts/cad-model/cad-model.js?v=20270101a"></script>
+    <script src="assets/parts/emg-hand/emg-hand.js?v=20270101a"></script>
+    <script src="assets/site.js?v=20270101a"></script>
 </body>
 </html>
