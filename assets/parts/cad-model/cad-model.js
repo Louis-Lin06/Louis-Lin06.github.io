@@ -5,7 +5,7 @@
 const base = new URL('.', document.currentScript.src);
 const tr = s => (window.I18N ? window.I18N.t(s, s) : s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const CAP = 'Drag to turn it. Redrawn from my SolidWorks CAD, so sizes are approximate.';
+const CAP = 'Drag to turn it. Redrawn from my SolidWorks CAD.';
 // Along the axis, in order. Names confirmed by Louis.
 const NAMES = ['Custom cycloidal drive', 'Motor-to-drive coupling shaft', 'Mounting plate', 'Eaglepower 8308 brushless motor', 'Motor cover', 'Motor controller', 'Controller cover'];
 
@@ -121,7 +121,7 @@ function plainRenderer(canvas, scene, cam) {
 
 // Builds the live model. draw(yaw, pitch) gives back where the names go
 async function build(canvas, changed) {
-  const file = new URL('three-bundle.min.js?v=20270102c', base).href;
+  const file = new URL('three-bundle.min.js?v=20270102d', base).href;
   if (!window.CAD_THREE) await load(file).catch(() => load(file)); // one more try if the connection drops
   const T = window.CAD_THREE, { RoomEnvironment } = T;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(24, 1, .1, 200);
